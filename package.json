@@ -86,12 +86,13 @@
   },
   "overrides": {
     "katex": "0.18.10",
-    "minimatch@9.0.3": "11.0.5",
+    "minimatch@9.0.3": "11.0.11",
     "serialize-javascript": "7.1.4",
     "sockjs": {
       "uuid": "11.1.1"
     },
-    "tinypool": "2.2.0"
+    "tinypool": "2.2.0",
+    "websocket-driver": "0.8.3"
   },
   "commitlint": {
     "extends": [
