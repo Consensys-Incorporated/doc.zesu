@@ -36,14 +36,6 @@
       "enabled": false
     },
     {
-      "description": "Hold Node.js engine majors: Renovate updates engines.node but not .nvmrc, which CI reads. Move both together by hand",
-      "matchManagers": ["npm"],
-      "matchDepTypes": ["engines"],
-      "matchPackageNames": ["node"],
-      "matchUpdateTypes": ["major"],
-      "enabled": false
-    },
-    {
       "description": "Hold @mermaid-js/layout-elk at 0.1: @docusaurus/theme-mermaid 3.10 accepts ^0.1.9 only, so npm can't resolve a lockfile with 0.2 or 1.0. Remove when the theme accepts a newer version",
       "matchManagers": ["npm"],
       "matchPackageNames": ["@mermaid-js/layout-elk"],
