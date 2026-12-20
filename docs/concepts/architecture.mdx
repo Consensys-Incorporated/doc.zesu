@@ -108,19 +108,22 @@ The extern references that zkVM hosts must satisfy fall into three categories.
   commitment back. The two I/O symbols (`read_input` and `write_output`) are the only channel
   between the guest and the host at runtime.
 
-- **Runtime**: execution environment support: logging and the heap allocator's position
-  and upper-bound variables. These let Zesu operate in a freestanding environment without
-  an operating system.
+- **Runtime**: support for the execution environment, covering logging, an abort hook that
+  halts the guest after a panic, and the heap allocator's position and upper-bound variables.
+  These let Zesu operate in a freestanding environment without an operating system.
 
 - **Accelerators**: EVM precompile operations (keccak256, secp256k1 recovery, BN254
   pairings, and so on) delegated to zkVM-native implementations where available.
   Hardware-accelerated precompiles reduce proof cost significantly for computationally
   expensive EVM operations.
 
-Termination sits outside the symbol contract.
+Normal termination sits outside the symbol contract.
 Zesu's `main` returns an exit status that the host entry point maps to the zkVM's halt
 sequence, following the
 [execution termination semantics standard](https://github.com/eth-act/zkevm-standards/tree/main/standards/standard-termination-semantics).
+A panic doesn't return through `main`.
+Zesu calls the host's `zkvm_abort` runtime symbol instead, which halts the guest with a
+failure status.
 
 See [zkVM symbol reference](../reference/zkvm-symbols.mdx) for the full symbol tables
 including signatures and descriptions.

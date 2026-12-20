@@ -17,8 +17,9 @@ This keeps Ethereum Virtual Machine (EVM) logic separate from zkVM-specific inte
 code.
 
 The symbols fall into three categories: I/O, runtime, and accelerators.
-Termination isn't part of the symbol contract.
-Zesu returns an exit status to the host entry point instead, as described in
+Normal termination isn't part of the symbol contract.
+Zesu returns an exit status to the host entry point instead, and a panic halts the guest
+through the `zkvm_abort` runtime symbol, as described in
 [Exit status and panics](#exit-status-and-panics).
 
 ## I/O symbols
@@ -34,12 +35,13 @@ public output bytes.
 
 ## Runtime symbols
 
-Runtime symbols provide execution environment support for logging and memory
-management.
+Runtime symbols provide execution environment support for logging, panic handling, and
+memory management.
 
 | Symbol          | Signature                       | Description                                               |
 | --------------- | ------------------------------- | --------------------------------------------------------- |
 | `zkvm_log`      | `(u8, [*]const u8, usize) void` | Log a message at the given level                          |
+| `zkvm_abort`    | `() noreturn`                   | Halt the guest with a failure status after a panic        |
 | `ZKVM_HEAP_POS` | `usize` (var)                   | Heap cursor the allocator advances when it grows the heap |
 | `ZKVM_HEAP_TOP` | `usize` (var)                   | Heap upper bound the allocator must not exceed            |
 
@@ -72,9 +74,16 @@ converts the returned value into the platform's halt sequence.
 The [`zesu-zkvm` repository](https://github.com/Consensys/zesu-zkvm) shows how the Zisk,
 OpenVM, and Linea integrations each do this.
 
-A Zig panic logs the panic message through `zkvm_log`, then executes the
-compiler-emitted `@trap()` builtin, which raises an illegal instruction.
+A Zig panic logs the panic message through `zkvm_log`, then calls `zkvm_abort`.
 A panic doesn't return through `main`, so no exit status reaches your host entry point.
+Your `zkvm_abort` implementation must halt the guest with a failure status itself, and
+must not return.
+Use the same halt sequence your entry point uses when `main` returns `1`.
+The [`zesu-zkvm` repository](https://github.com/Consensys/zesu-zkvm) shows how the
+[Zisk](https://github.com/Consensys/zesu-zkvm/blob/main/zisk/src/zisk_host.zig),
+[OpenVM](https://github.com/Consensys/zesu-zkvm/blob/main/openvm/src/openvm_host.zig), and
+[Linea](https://github.com/Consensys/zesu-zkvm/blob/main/linea/src/linea_host.zig) hosts
+implement `zkvm_abort`.
 
 This convention matches the
 [application entry point return value](https://github.com/eth-act/zkevm-standards/tree/main/standards/standard-termination-semantics#application-entry-point-return-value)
